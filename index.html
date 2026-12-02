@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelLayer · 静态图叠加设计工具</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div>
+          <div class="brand-name">PixelLayer</div>
+          <div class="brand-sub">静态图叠加设计工具</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="history-actions">
+          <button class="icon-btn" id="undoBtn" title="撤销 ⌘Z" aria-label="撤销">↶</button>
+          <button class="icon-btn" id="redoBtn" title="重做 ⇧⌘Z" aria-label="重做">↷</button>
+        </div>
+        <div class="divider"></div>
+        <button class="secondary-btn" id="newBtn">新建设计</button>
+        <button class="primary-btn" id="exportBtn">
+          <span>导出图片</span><span class="btn-caret">⌄</span>
+        </button>
+        <div class="export-menu" id="exportMenu">
+          <button data-format="png"><b>PNG</b><span>透明元素保真，推荐</span></button>
+          <button data-format="jpeg"><b>JPG</b><span>体积更小，适合分享</span></button>
+          <button data-format="video" id="exportVideoOption" hidden><b>MP4 视频</b><span>优先 MP4，保留动态画面与声音</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="left-panel">
+        <section class="panel-section asset-section">
+          <div class="section-heading">
+            <div>
+              <h2>画布与素材</h2>
+              <p>上传底图，再加入需要的叠加元素</p>
+            </div>
+          </div>
+
+          <button class="upload-card hero-upload" id="backgroundUploadBtn">
+            <span class="upload-icon">↑</span>
+            <span class="upload-copy">
+              <b>更换背景素材</b>
+              <small>图片 / MP4 / MOV · 不限大小</small>
+            </span>
+            <span class="upload-status" id="backgroundStatus">1200 × 800</span>
+          </button>
+          <input id="backgroundInput" type="file" accept="image/*,video/mp4,video/quicktime,.mp4,.mov" hidden />
+          <input id="logoUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+          <input id="badgeUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+
+          <div class="asset-grid">
+            <button class="asset-card" id="logoAssetBtn">
+              <span class="asset-preview logo-preview"><span>+</span></span>
+              <span><b>Logo</b><small>规范库 / 上传素材</small></span>
+            </button>
+            <button class="asset-card" id="badgeAssetBtn">
+              <span class="asset-preview badge-preview" aria-hidden="true"><img class="badge-preview-template" src="assets/badges/gold-badge-1.png" alt="" /></span>
+              <span><b>左下角标</b><small>可编辑 / 上传素材</small></span>
+            </button>
+            <button class="asset-card" id="searchAssetBtn">
+              <span class="asset-preview search-preview">⌕</span>
+              <span><b>搜索框</b><small>3 种规范样式</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section layer-section">
+          <div class="section-heading row-heading">
+            <div>
+              <h2>图层</h2>
+              <p id="layerCount">3 个元素</p>
+            </div>
+          </div>
+          <div class="layer-list" id="layerList"></div>
+        </section>
+      </aside>
+
+      <main class="canvas-column">
+        <div class="canvas-toolbar">
+          <div class="toolbar-group">
+            <button class="tool-btn active" id="selectTool">↖ <span>选择</span></button>
+            <button class="tool-btn" id="handTool">✋ <span>移动画布</span></button>
+          </div>
+          <div class="canvas-title">
+            <span class="status-dot"></span>
+            <span id="documentTitle">未命名设计</span>
+            <span class="save-state">已保存到本地</span>
+          </div>
+          <div class="toolbar-group align-right">
+            <button class="icon-btn small" id="fitBtn" title="适应画布">⊡</button>
+            <button class="icon-btn small" id="zoomOutBtn">−</button>
+            <span class="zoom-label" id="zoomLabel">75%</span>
+            <button class="icon-btn small" id="zoomInBtn">＋</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-grid"></div>
+          <div class="stage" id="stage" aria-label="设计画布">
+            <img id="backgroundImage" alt="背景图片" draggable="false" />
+            <video id="backgroundVideo" muted loop playsinline preload="metadata"></video>
+            <div id="elementsLayer"></div>
+          </div>
+          <div class="empty-drop" id="dropHint">松开以设为背景素材</div>
+        </div>
+
+        <div class="canvas-footer">
+          <span>画布 <b id="canvasSize">1200 × 800 px</b></span>
+          <span class="shortcut-hint">拖拽移动 · 拖动圆点缩放 · 方向键微调</span>
+        </div>
+      </main>
+
+      <aside class="right-panel">
+        <div class="inspector-empty" id="inspectorEmpty">
+          <div class="empty-icon">◇</div>
+          <h3>选择一个元素</h3>
+          <p>在画布上拖动元素调整位置，用圆点缩放或旋转；文字与素材可在此编辑。</p>
+        </div>
+
+        <div class="inspector" id="inspector">
+          <div class="inspector-header">
+            <div>
+              <span class="eyebrow">当前选中</span>
+              <input class="element-name" id="elementName" value="" />
+            </div>
+            <button class="danger-icon" id="deleteBtn" title="删除元素">⌫</button>
+          </div>
+
+          <section class="control-section" id="contentControls">
+            <h3>内容</h3>
+            <div id="dynamicContentControls"></div>
+          </section>
+
+          <section class="control-section" id="quickAlignSection">
+            <h3>快速定位</h3>
+            <div class="align-grid" id="quickAlignGrid"></div>
+          </section>
+
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="asset-popover logo-picker" id="logoPicker" aria-hidden="true">
+    <div class="popover-arrow"></div>
+    <div class="popover-heading"><b>选择微店 Logo</b><span>规范库或本地图片</span></div>
+    <button class="asset-upload-btn" id="logoUploadBtn"><span>↑</span><b>上传本地 Logo</b><small>PNG / JPG / WEBP / SVG</small></button>
+    <div class="logo-choice-grid" id="logoChoiceGrid"></div>
+  </div>
+
+  <div class="asset-popover badge-picker" id="badgePicker" aria-hidden="true">
+    <div class="popover-arrow"></div>
+    <div class="popover-heading"><b>添加左下角标</b><span>选择金色背景或上传图片</span></div>
+    <div class="badge-choice-list">
+      <div class="badge-template-grid">
+        <button class="badge-template-choice" data-badge-template="0"><img src="assets/badges/gold-badge-1.png" alt="金色角标 1" /><span><b>金色角标 1</b><small>文字可编辑</small></span></button>
+        <button class="badge-template-choice" data-badge-template="1"><img src="assets/badges/gold-badge-2.png" alt="金色角标 2" /><span><b>金色角标 2</b><small>文字可编辑</small></span></button>
+      </div>
+      <button class="asset-upload-btn" id="badgeUploadBtn"><span>↑</span><b>上传角标素材</b><small>PNG / JPG / WEBP / SVG</small></button>
+    </div>
+  </div>
+
+  <div class="asset-popover search-picker" id="searchPicker" aria-hidden="true">
+    <div class="popover-arrow"></div>
+    <div class="popover-heading"><b>选择搜索框样式</b><span>内容结构固定，仅人名可修改</span></div>
+    <div class="search-choice-list">
+      <button class="search-choice" data-search-variant="white">
+        <span class="search-choice-preview white"><i>微店 · 上微店App　🔍「赵丽颖」查看更多</i></span>
+        <span><b>纯白底</b><small>纯白色背景</small></span>
+      </button>
+      <button class="search-choice" data-search-variant="whiteOpaque">
+        <span class="search-choice-preview white-opaque"><i>微店 · 上微店App　🔍「赵丽颖」查看更多</i></span>
+        <span><b>白底半透明</b><small>50% 白色背景</small></span>
+      </button>
+      <button class="search-choice" data-search-variant="black">
+        <span class="search-choice-preview black"><i>微店 · 上微店App　🔍「赵丽颖」查看更多</i></span>
+        <span><b>黑底</b><small>深色背景与白色文字</small></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="assets-inline.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
