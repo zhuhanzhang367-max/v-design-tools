@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light;
+  --af-panel: #fff;
+  --af-soft: #f7f7fc;
+  --af-line: #dedce8;
+  --af-text: #222031;
+  --af-sub: #615d72;
+  --af-brand: #5945c8;
+  --af-tint: #eeebff;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--af-text);
+  background: #f7f6fa;
+}
+*, *::before, *::after {box-sizing: border-box}
+[hidden] {display: none !important}
+body {margin: 0}
+button, select, input {font: inherit}
+button:disabled {opacity: .5; cursor: default}
+:focus-visible {outline: 2px solid var(--af-brand); outline-offset: 3px}
+.site-header {display: flex; align-items: center; gap: 12px; padding: 16px max(16px, calc((100% - 960px) / 2)); background: white; border-bottom: 1px solid var(--af-line); font-size: 13px; color: var(--af-sub)}
+.site-brand {font-weight: 700; color: var(--af-text)}
+#factory-studio {padding-inline: 12px}
+.af-panel {background: var(--af-panel); border: 1px solid var(--af-line); border-radius: 12px}
+.af-muted {font-size: 13px; color: var(--af-sub); line-height: 1.55}
+.af-row {display: flex; flex-wrap: wrap; align-items: center; gap: 8px}
+.af-btn, .af-input {border: 1px solid var(--af-line); border-radius: 7px; background: var(--af-panel); color: var(--af-text); padding: 8px 11px; font-size: 13px}
+.af-btn {display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none}
+.af-btn:not(:disabled):hover {border-color: var(--af-brand)}
+.af-btn.primary {background: var(--af-brand); border-color: var(--af-brand); color: white}
+.site-footer {display: flex; justify-content: center; gap: 14px; padding: 0 12px 16px; font-size: 12px}
+.site-footer a {color: var(--af-sub); text-underline-offset: 3px}
